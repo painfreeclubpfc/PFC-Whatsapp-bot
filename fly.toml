@@ -1,5 +1,5 @@
 app = "pfc-whatsapp-bot"
-primary_region = "bom"
+primary_region = "sin"
 
 [build]
   dockerfile = "Dockerfile"
@@ -23,6 +23,6 @@ primary_region = "bom"
   [checks.health]
     type = "http"
     port = 3000
-    path = "/status"
+    path = "/health"
     interval = "30s"
     timeout = "5s"
