@@ -54,8 +54,8 @@ function createClient(account) {
     puppeteer: {
       headless: true,
       executablePath: process.env.PUPPETEER_EXECUTABLE_PATH || '/usr/bin/chromium',
-      args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage', '--disable-gpu', '--single-process', '--no-zygote'],
-      protocolTimeout: 120000
+      args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage', '--disable-gpu', '--no-zygote'],
+      protocolTimeout: 180000
     }
   });
 
@@ -450,11 +450,31 @@ app.listen(PORT, '0.0.0.0', () => {
   console.log(`PFC Community WA Bot running on 0.0.0.0:${PORT}`);
 });
 
-// Initialize all accounts
-for (const account of accounts) {
+// Initialize all accounts with retry on failure
+async function initAccount(account, attempt = 1) {
   const client = createClient(account);
-  client.initialize();
+  try {
+    await client.initialize();
+  } catch (err) {
+    console.error(`Account "${account.name}" init failed (attempt ${attempt}):`, err.message);
+    if (attempt < 3) {
+      const delay = attempt * 10000;
+      console.log(`Retrying in ${delay / 1000}s...`);
+      setTimeout(() => initAccount(account, attempt + 1), delay);
+    } else {
+      console.error(`Account "${account.name}" failed after 3 attempts. Will retry on next restart.`);
+    }
+  }
+}
+
+for (const account of accounts) {
+  initAccount(account);
 }
 
 // Set up cron jobs after a brief startup delay
 setTimeout(() => setupScheduledJobs(), 5000);
+
+// Prevent unhandled rejections from crashing the process
+process.on('unhandledRejection', (err) => {
+  console.error('Unhandled rejection:', err.message || err);
+});
