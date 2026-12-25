@@ -1,0 +1,19 @@
+{
+  "name": "pfc-community-wa-bot",
+  "version": "1.0.0",
+  "description": "PFC WhatsApp group nurture bot — sends scheduled messages, polls, and media to Silver membership groups",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node index.js --dev"
+  },
+  "dependencies": {
+    "whatsapp-web.js": "^1.26.1-alpha.3",
+    "qrcode-terminal": "^0.12.0",
+    "node-cron": "^3.0.3",
+    "express": "^4.21.1"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
