@@ -13,5 +13,7 @@ COPY package*.json ./
 RUN npm install
 COPY . .
 
+RUN mkdir -p /tmp/chromium-data && chmod 777 /tmp/chromium-data
+
 EXPOSE 3000
-CMD ["node", "index.js"]
+CMD ["node", "--max-old-space-size=512", "index.js"]

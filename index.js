@@ -54,7 +54,18 @@ function createClient(account) {
     puppeteer: {
       headless: true,
       executablePath: process.env.PUPPETEER_EXECUTABLE_PATH || '/usr/bin/chromium',
-      args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage', '--disable-gpu', '--no-zygote'],
+      args: [
+        '--no-sandbox',
+        '--disable-setuid-sandbox',
+        '--disable-dev-shm-usage',
+        '--disable-gpu',
+        '--disable-software-rasterizer',
+        '--disable-extensions',
+        '--disable-background-networking',
+        '--disable-default-apps',
+        '--disable-translate',
+        '--no-first-run'
+      ],
       protocolTimeout: 180000
     }
   });
@@ -450,31 +461,42 @@ app.listen(PORT, '0.0.0.0', () => {
   console.log(`PFC Community WA Bot running on 0.0.0.0:${PORT}`);
 });
 
-// Initialize all accounts with retry on failure
-async function initAccount(account, attempt = 1) {
-  const client = createClient(account);
-  try {
-    await client.initialize();
-  } catch (err) {
-    console.error(`Account "${account.name}" init failed (attempt ${attempt}):`, err.message);
-    if (attempt < 3) {
-      const delay = attempt * 10000;
-      console.log(`Retrying in ${delay / 1000}s...`);
-      setTimeout(() => initAccount(account, attempt + 1), delay);
-    } else {
-      console.error(`Account "${account.name}" failed after 3 attempts. Will retry on next restart.`);
+// Prevent crashes from killing the process
+process.on('uncaughtException', (err) => {
+  console.error('Uncaught exception (kept alive):', err.message || err);
+});
+process.on('unhandledRejection', (err) => {
+  console.error('Unhandled rejection (kept alive):', err.message || err);
+});
+
+// Initialize WhatsApp account with retry
+async function initAccount(account) {
+  for (let attempt = 1; attempt <= 5; attempt++) {
+    console.log(`Initializing "${account.name}" (attempt ${attempt}/5)...`);
+    try {
+      const client = createClient(account);
+      await client.initialize();
+      console.log(`"${account.name}" initialized successfully`);
+      return;
+    } catch (err) {
+      console.error(`"${account.name}" init failed (attempt ${attempt}):`, err.message);
+      delete clients[account.name];
+      if (attempt < 5) {
+        const delay = attempt * 15000;
+        console.log(`Waiting ${delay / 1000}s before retry...`);
+        await new Promise(r => setTimeout(r, delay));
+      }
     }
   }
+  console.error(`"${account.name}" failed after 5 attempts. Use /health to check status.`);
 }
 
-for (const account of accounts) {
-  initAccount(account);
-}
+// Delay WhatsApp init to let the HTTP server stabilize
+setTimeout(async () => {
+  for (const account of accounts) {
+    await initAccount(account);
+  }
+}, 3000);
 
-// Set up cron jobs after a brief startup delay
+// Set up cron jobs after startup
 setTimeout(() => setupScheduledJobs(), 5000);
-
-// Prevent unhandled rejections from crashing the process
-process.on('unhandledRejection', (err) => {
-  console.error('Unhandled rejection:', err.message || err);
-});
