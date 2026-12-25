@@ -54,7 +54,8 @@ function createClient(account) {
     puppeteer: {
       headless: true,
       executablePath: process.env.PUPPETEER_EXECUTABLE_PATH || '/usr/bin/chromium',
-      args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage', '--disable-gpu']
+      args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage', '--disable-gpu', '--single-process', '--no-zygote'],
+      protocolTimeout: 120000
     }
   });
 
@@ -445,8 +446,8 @@ app.get('/logs', (req, res) => {
 // --- Start ---
 
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => {
-  console.log(`PFC Community WA Bot running on port ${PORT}`);
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`PFC Community WA Bot running on 0.0.0.0:${PORT}`);
 });
 
 // Initialize all accounts

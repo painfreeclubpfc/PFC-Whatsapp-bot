@@ -9,10 +9,6 @@
     {
       "name": "number-1",
       "dataPath": "./data/auth_1"
-    },
-    {
-      "name": "number-2",
-      "dataPath": "./data/auth_2"
     }
   ],
   "videoMap": {
