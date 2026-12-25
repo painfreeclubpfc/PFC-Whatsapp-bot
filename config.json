@@ -8,11 +8,11 @@
   "accounts": [
     {
       "name": "number-1",
-      "dataPath": ".wwebjs_auth_1"
+      "dataPath": "./data/auth_1"
     },
     {
       "name": "number-2",
-      "dataPath": ".wwebjs_auth_2"
+      "dataPath": "./data/auth_2"
     }
   ],
   "videoMap": {

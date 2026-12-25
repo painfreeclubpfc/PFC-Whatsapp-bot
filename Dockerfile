@@ -6,13 +6,12 @@ RUN apt-get update && apt-get install -y \
     rm -rf /var/lib/apt/lists/*
 
 ENV PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium
+ENV DATA_DIR=/app/data
 
 WORKDIR /app
 COPY package*.json ./
 RUN npm install
 COPY . .
-
-RUN mkdir -p media .wwebjs_auth_1 .wwebjs_auth_2
 
 EXPOSE 3000
 CMD ["node", "index.js"]

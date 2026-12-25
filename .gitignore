@@ -1,6 +1,4 @@
 node_modules/
-.wwebjs_auth_1/
-.wwebjs_auth_2/
+data/
+.wwebjs_auth*/
 .wwebjs_cache/
-media/
-state.json

@@ -7,10 +7,11 @@ const path = require('path');
 
 const { formatDayChallenge, formatTomorrowChallenge, getPollsForDay } = require('./playbook');
 
-const STATE_FILE = path.join(__dirname, 'state.json');
+const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
+const STATE_FILE = path.join(DATA_DIR, 'state.json');
 const CONFIG_FILE = path.join(__dirname, 'config.json');
-const MEDIA_DIR = path.join(__dirname, 'media');
-const LOG_FILE = path.join(__dirname, 'activity.log');
+const MEDIA_DIR = path.join(DATA_DIR, 'media');
+const LOG_FILE = path.join(DATA_DIR, 'activity.log');
 
 function loadState() {
   if (fs.existsSync(STATE_FILE)) return JSON.parse(fs.readFileSync(STATE_FILE, 'utf8'));
@@ -32,6 +33,9 @@ function logActivity(action, details) {
   console.log(line.trim());
 }
 
+if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+if (!fs.existsSync(MEDIA_DIR)) fs.mkdirSync(MEDIA_DIR, { recursive: true });
+
 let state = loadState();
 const config = loadConfig();
 
@@ -42,7 +46,7 @@ const accounts = config.accounts || [{ name: 'default', dataPath: '.wwebjs_auth'
 const clients = {};
 
 function createClient(account) {
-  const authPath = path.join(__dirname, account.dataPath || `.wwebjs_auth_${account.name}`);
+  const authPath = path.resolve(account.dataPath || path.join(DATA_DIR, `auth_${account.name}`));
   if (!fs.existsSync(authPath)) fs.mkdirSync(authPath, { recursive: true });
 
   const client = new Client({
